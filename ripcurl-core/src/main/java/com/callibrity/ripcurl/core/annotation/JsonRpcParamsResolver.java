@@ -43,7 +43,7 @@ public class JsonRpcParamsResolver implements ParameterResolver<JsonNode> {
     if (!info.hasAnnotation(JsonRpcParams.class)) {
       return Optional.empty();
     }
-    ObjectReader reader = mapper.readerFor(info.resolvedType());
+    ObjectReader reader = mapper.readerFor(mapper.constructType(info.genericType()));
     String paramName = info.name();
     return Optional.of(params -> deserialize(params, reader, paramName));
   }

@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.jwcarman.methodical.ParameterInfo;
 import org.jwcarman.methodical.ParameterResolutionException;
@@ -37,12 +38,30 @@ class JsonRpcParamsResolverTest {
 
   public record Greeting(String message, int count) {}
 
+  public record Box<T>(T value) {}
+
+  public static class GenericBase<T> {
+    public void inheritedMethod(@JsonRpcParams T value) {
+      // fixture method — body intentionally empty, only the signature is reflected on
+    }
+  }
+
+  public static class PointTarget extends GenericBase<Point> {}
+
   public static class Target {
     public void pointMethod(@JsonRpcParams Point point) {
       // fixture method — body intentionally empty, only the signature is reflected on
     }
 
     public void greetingMethod(@JsonRpcParams Greeting greeting) {
+      // fixture method — body intentionally empty, only the signature is reflected on
+    }
+
+    public void listMethod(@JsonRpcParams List<Point> points) {
+      // fixture method — body intentionally empty, only the signature is reflected on
+    }
+
+    public void boxMethod(@JsonRpcParams Box<Point> box) {
       // fixture method — body intentionally empty, only the signature is reflected on
     }
 
@@ -88,6 +107,38 @@ class JsonRpcParamsResolverTest {
   }
 
   @Test
+  void deserializesListElementsIntoTheirDeclaredType() throws Exception {
+    var binding = binding("listMethod", 0);
+    JsonNode params = MAPPER.readTree("[{\"x\":1,\"y\":2}]");
+
+    Object result = binding.resolve(params);
+
+    assertThat(result).isEqualTo(List.of(new Point(1, 2)));
+  }
+
+  @Test
+  void deserializesGenericRecordUsingItsTypeArgument() throws Exception {
+    var binding = binding("boxMethod", 0);
+    JsonNode params = MAPPER.readTree("{\"value\":{\"x\":3,\"y\":4}}");
+
+    Object result = binding.resolve(params);
+
+    assertThat(result).isEqualTo(new Box<>(new Point(3, 4)));
+  }
+
+  @Test
+  void deserializesTypeVariableResolvedAgainstTheTargetClass() throws Exception {
+    Method method = GenericBase.class.getMethod("inheritedMethod", Object.class);
+    Parameter parameter = method.getParameters()[0];
+    var info = ParameterInfo.of(parameter, 0, TypeRef.parameterType(parameter, PointTarget.class));
+    var binding = new JsonRpcParamsResolver(MAPPER).bind(info).orElseThrow();
+
+    Object result = binding.resolve(MAPPER.readTree("{\"x\":5,\"y\":6}"));
+
+    assertThat(result).isEqualTo(new Point(5, 6));
+  }
+
+  @Test
   void nullParamsReturnsNull() throws Exception {
     var binding = binding("pointMethod", 0);
 
@@ -127,6 +178,8 @@ class JsonRpcParamsResolverTest {
     return switch (methodName) {
       case "pointMethod" -> new Class<?>[] {Point.class};
       case "greetingMethod" -> new Class<?>[] {Greeting.class};
+      case "listMethod" -> new Class<?>[] {List.class};
+      case "boxMethod" -> new Class<?>[] {Box.class};
       case "unannotatedMethod" -> new Class<?>[] {String.class};
       default -> throw new IllegalArgumentException(methodName);
     };
