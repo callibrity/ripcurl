@@ -15,13 +15,9 @@
  */
 package com.callibrity.ripcurl.core.annotation;
 
-import static java.util.Optional.ofNullable;
-
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-import org.apache.commons.lang3.ClassUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.jwcarman.methodical.MethodInterceptor;
 import org.jwcarman.methodical.MethodInvoker;
 import org.jwcarman.methodical.ParameterResolver;
@@ -64,11 +60,11 @@ public final class JsonRpcMethodHandlers {
       ObjectMapper mapper,
       List<JsonRpcMethodHandlerCustomizer> customizers) {
     var annotation = method.getAnnotation(JsonRpcMethod.class);
-    String className = ClassUtils.getSimpleName(bean);
+    String className = bean.getClass().getSimpleName();
     String methodName = method.getName();
+    String explicitName = annotation.value().trim();
     String name =
-        ofNullable(StringUtils.trimToNull(annotation.value()))
-            .orElseGet(() -> String.format("%s.%s", className, methodName));
+        explicitName.isEmpty() ? String.format("%s.%s", className, methodName) : explicitName;
 
     var config = new MutableConfig(name, method, bean);
     customizers.forEach(c -> c.customize(config));

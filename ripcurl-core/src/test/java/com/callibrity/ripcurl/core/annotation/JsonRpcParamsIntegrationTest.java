@@ -20,8 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.callibrity.ripcurl.core.JsonRpcCall;
 import com.callibrity.ripcurl.core.JsonRpcResult;
 import com.callibrity.ripcurl.core.def.DefaultJsonRpcDispatcher;
+import java.util.Arrays;
 import java.util.List;
-import org.apache.commons.lang3.reflect.MethodUtils;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.StringNode;
@@ -57,7 +57,8 @@ class JsonRpcParamsIntegrationTest {
   private static DefaultJsonRpcDispatcher buildDispatcher() {
     var bean = new PersonService();
     var handlers =
-        MethodUtils.getMethodsListWithAnnotation(bean.getClass(), JsonRpcMethod.class).stream()
+        Arrays.stream(bean.getClass().getMethods())
+            .filter(m -> m.isAnnotationPresent(JsonRpcMethod.class))
             .map(m -> JsonRpcMethodHandlers.build(bean, m, MAPPER, List.of()))
             .toList();
     return new DefaultJsonRpcDispatcher(handlers);

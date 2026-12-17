@@ -29,9 +29,9 @@ import com.callibrity.ripcurl.core.annotation.JsonRpcMethod;
 import com.callibrity.ripcurl.core.annotation.JsonRpcMethodHandler;
 import com.callibrity.ripcurl.core.annotation.JsonRpcMethodHandlers;
 import com.callibrity.ripcurl.core.exception.JsonRpcException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
-import org.apache.commons.lang3.reflect.MethodUtils;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.IntNode;
@@ -76,7 +76,8 @@ class DefaultJsonRpcDispatcherTest {
   }
 
   private static List<JsonRpcMethodHandler> handlersFor(Object bean) {
-    return MethodUtils.getMethodsListWithAnnotation(bean.getClass(), JsonRpcMethod.class).stream()
+    return Arrays.stream(bean.getClass().getMethods())
+        .filter(m -> m.isAnnotationPresent(JsonRpcMethod.class))
         .map(m -> JsonRpcMethodHandlers.build(bean, m, MAPPER, List.of()))
         .toList();
   }
