@@ -23,11 +23,11 @@ import com.callibrity.ripcurl.core.annotation.JsonRpcMethodHandler;
 import com.callibrity.ripcurl.core.annotation.JsonRpcMethodHandlers;
 import com.callibrity.ripcurl.core.def.DefaultJsonRpcDispatcher;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
-import org.apache.commons.lang3.reflect.MethodUtils;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.IntNode;
@@ -92,7 +92,8 @@ class JsonRpcBatchEdgeCaseTest {
 
   private JsonRpcDispatcher createDispatcher(Object service) {
     List<JsonRpcMethodHandler> handlers =
-        MethodUtils.getMethodsListWithAnnotation(service.getClass(), JsonRpcMethod.class).stream()
+        Arrays.stream(service.getClass().getMethods())
+            .filter(m -> m.isAnnotationPresent(JsonRpcMethod.class))
             .map(m -> JsonRpcMethodHandlers.build(service, m, MAPPER, List.of()))
             .toList();
     return new DefaultJsonRpcDispatcher(handlers);

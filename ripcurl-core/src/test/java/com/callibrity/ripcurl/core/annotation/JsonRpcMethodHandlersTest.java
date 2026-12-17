@@ -22,9 +22,9 @@ import com.callibrity.ripcurl.core.JsonRpcNotification;
 import com.callibrity.ripcurl.core.JsonRpcResult;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-import org.apache.commons.lang3.reflect.MethodUtils;
 import org.junit.jupiter.api.Test;
 import org.jwcarman.methodical.MethodInvocation;
 import tools.jackson.databind.ObjectMapper;
@@ -180,7 +180,8 @@ class JsonRpcMethodHandlersTest {
   }
 
   private static Method findMethod(Object bean, String methodName) {
-    return MethodUtils.getMethodsListWithAnnotation(bean.getClass(), JsonRpcMethod.class).stream()
+    return Arrays.stream(bean.getClass().getMethods())
+        .filter(m -> m.isAnnotationPresent(JsonRpcMethod.class))
         .filter(m -> m.getName().equals(methodName))
         .findFirst()
         .orElseThrow();

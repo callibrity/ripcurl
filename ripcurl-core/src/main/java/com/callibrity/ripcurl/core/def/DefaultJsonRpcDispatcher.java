@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.databind.node.JsonNodeType;
@@ -115,7 +114,7 @@ public class DefaultJsonRpcDispatcher implements JsonRpcDispatcher {
           JsonRpcProtocol.INVALID_REQUEST,
           String.format("jsonrpc value must be \"%s\".", JsonRpcProtocol.VERSION));
     }
-    if (StringUtils.isBlank(request.method())) {
+    if (request.method() == null || request.method().isBlank()) {
       throw new JsonRpcException(
           JsonRpcProtocol.INVALID_REQUEST, "JSON-RPC method name is required.");
     }

@@ -27,9 +27,9 @@ import com.callibrity.ripcurl.core.def.IllegalArgumentExceptionTranslator;
 import com.callibrity.ripcurl.core.def.ParameterResolutionExceptionTranslator;
 import com.callibrity.ripcurl.core.spi.JsonRpcExceptionTranslator;
 import com.callibrity.ripcurl.core.spi.JsonRpcExceptionTranslatorRegistry;
+import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
-import org.apache.commons.lang3.reflect.MethodUtils;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -59,9 +59,7 @@ public class RipCurlAutoConfiguration {
         .flatMap(
             name -> {
               var bean = beanFactory.getBean(name);
-              return MethodUtils.getMethodsListWithAnnotation(
-                      AopUtils.getTargetClass(bean), JsonRpcMethod.class)
-                  .stream()
+              return jsonRpcMethods(AopUtils.getTargetClass(bean)).stream()
                   .map(method -> JsonRpcMethodHandlers.build(bean, method, mapper, customizers));
             })
         .toList();
@@ -70,10 +68,13 @@ public class RipCurlAutoConfiguration {
   private static boolean hostsJsonRpcMethod(
       ConfigurableListableBeanFactory beanFactory, String name) {
     var declaredType = beanFactory.getType(name, false);
-    return declaredType != null
-        && !MethodUtils.getMethodsListWithAnnotation(
-                ClassUtils.getUserClass(declaredType), JsonRpcMethod.class)
-            .isEmpty();
+    return declaredType != null && !jsonRpcMethods(ClassUtils.getUserClass(declaredType)).isEmpty();
+  }
+
+  private static List<Method> jsonRpcMethods(Class<?> type) {
+    return Arrays.stream(type.getMethods())
+        .filter(method -> method.isAnnotationPresent(JsonRpcMethod.class))
+        .toList();
   }
 
   @Bean

@@ -19,7 +19,8 @@ import com.callibrity.ripcurl.core.annotation.JsonRpcMethod;
 import com.callibrity.ripcurl.core.annotation.JsonRpcParams;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
-import org.apache.commons.lang3.reflect.MethodUtils;
+import java.util.Arrays;
+import java.util.List;
 import org.springframework.aot.hint.BindingReflectionHintsRegistrar;
 import org.springframework.aot.hint.ExecutableMode;
 import org.springframework.aot.hint.RuntimeHints;
@@ -45,7 +46,7 @@ public class JsonRpcMethodAotProcessor implements BeanRegistrationAotProcessor {
   @Override
   public BeanRegistrationAotContribution processAheadOfTime(RegisteredBean registeredBean) {
     Class<?> userClass = ClassUtils.getUserClass(registeredBean.getBeanClass());
-    if (MethodUtils.getMethodsListWithAnnotation(userClass, JsonRpcMethod.class).isEmpty()) {
+    if (jsonRpcMethods(userClass).isEmpty()) {
       return null;
     }
     return (generationContext, beanRegistrationCode) ->
@@ -53,7 +54,7 @@ public class JsonRpcMethodAotProcessor implements BeanRegistrationAotProcessor {
   }
 
   private static void registerHints(RuntimeHints hints, Class<?> beanClass) {
-    for (Method method : MethodUtils.getMethodsListWithAnnotation(beanClass, JsonRpcMethod.class)) {
+    for (Method method : jsonRpcMethods(beanClass)) {
       hints.reflection().registerMethod(method, ExecutableMode.INVOKE);
       for (Parameter parameter : method.getParameters()) {
         if (parameter.isAnnotationPresent(JsonRpcParams.class)) {
@@ -64,5 +65,11 @@ public class JsonRpcMethodAotProcessor implements BeanRegistrationAotProcessor {
         BINDING.registerReflectionHints(hints.reflection(), method.getGenericReturnType());
       }
     }
+  }
+
+  private static List<Method> jsonRpcMethods(Class<?> type) {
+    return Arrays.stream(type.getMethods())
+        .filter(method -> method.isAnnotationPresent(JsonRpcMethod.class))
+        .toList();
   }
 }
