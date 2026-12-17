@@ -78,6 +78,25 @@ class DefaultJsonRpcExceptionTranslatorRegistryTest {
           .isInstanceOf(IllegalArgumentException.class)
           .hasMessageContaining("Unable to resolve the exception type parameter");
     }
+
+    @Test
+    void rejects_generic_translator_class_whose_type_parameter_is_unbound() {
+      // A translator class that is itself generic leaves the exception type as a type variable,
+      // which has no raw class. It must be rejected with the same guidance as a lambda.
+      List<JsonRpcExceptionTranslator<?>> translators =
+          List.of(new GenericTranslator<IllegalStateException>());
+      assertThatThrownBy(() -> new DefaultJsonRpcExceptionTranslatorRegistry(translators))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("Unable to resolve the exception type parameter")
+          .hasMessageContaining(GenericTranslator.class.getName());
+    }
+  }
+
+  static class GenericTranslator<E extends Exception> implements JsonRpcExceptionTranslator<E> {
+    @Override
+    public JsonRpcErrorDetail translate(E exception) {
+      return new JsonRpcErrorDetail(0, exception.getMessage());
+    }
   }
 
   @Nested
