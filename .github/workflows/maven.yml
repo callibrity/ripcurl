@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   build:
@@ -29,7 +30,12 @@ jobs:
         distribution: 'liberica'
         cache: maven
 
+    - name: Authenticate to SonarQube Cloud
+      id: sonar-auth
+      uses: SonarSource/sonarqube-auth-action@v1.2
+
     - name: Build with Maven
-      env:
-        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      run: mvn -Pci -B verify sonar:sonar
+      run: >-
+        mvn -Pci -B verify sonar:sonar
+        -Dsonar.organization=${{ steps.sonar-auth.outputs.organization }}
+        -Dsonar.projectKey=${{ steps.sonar-auth.outputs.project-key }}
