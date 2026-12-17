@@ -132,7 +132,7 @@ public class DefaultJsonRpcExceptionTranslatorRegistry
     Class<?> raw =
         TypeRef.of(translator.getClass())
             .typeArgument(JsonRpcExceptionTranslator.class, 0)
-            .map(TypeRef::getRawType)
+            .map(TypeRef::rawClass)
             .orElseThrow(
                 () ->
                     new IllegalArgumentException(
