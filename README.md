@@ -19,7 +19,7 @@ Add the starter:
 <dependency>
     <groupId>com.callibrity.ripcurl</groupId>
     <artifactId>ripcurl-spring-boot-starter</artifactId>
-    <version>2.12.0</version>
+    <version>2.13.0</version>
 </dependency>
 ```
 
@@ -88,7 +88,7 @@ JsonRpcMethodHandlerCustomizer tenantContextCustomizer(TenantContextLookup looku
 
 A `ParameterResolver<A>` is a factory: its `bind(ParameterInfo)` returns an `Optional<Binding<A>>`. A non-empty binding wins for that parameter slot, and its `resolve(root)` runs on every dispatch with the cached state captured at bind time.
 
-Customizer-contributed resolvers slot between two built-in resolvers that RipCurl always applies: `JsonRpcParamsResolver` runs first (handling `@JsonRpcParams` parameters), then customizer resolvers in bean order (honoring `@Order`), then `Jackson3ParameterResolver` as the name/index catch-all. Methodical's `@Argument` tail runs last.
+Customizer-contributed resolvers slot between two built-in resolvers that RipCurl always applies: `JsonRpcParamsResolver` runs first (handling `@JsonRpcParams` parameters), then customizer resolvers in bean order (honoring `@Order`), then `Jackson3ParameterResolver` as the name/index catch-all. Methodical's `@Argument` resolver is consulted before all of them, so an `@Argument` parameter always receives the raw params node.
 
 Customizers are the only extension path. The pre-2.8.0 bean-level autowiring of `List<ParameterResolver<? super JsonNode>>` and `List<MethodInterceptor<? super JsonNode>>` is gone — any such beans on the classpath no longer contribute to RipCurl's pipeline.
 
@@ -224,7 +224,7 @@ throw new JsonRpcException(JsonRpcProtocol.INVALID_PARAMS, "Name is required");
 
 ## Method Invocation
 
-RipCurl uses [Methodical](https://github.com/jwcarman/methodical) for reflection-based parameter resolution. Under the hood each handler's invoker is built with a fixed resolver chain — `JsonRpcParamsResolver` → customizer-added resolvers → `Jackson3ParameterResolver` → Methodical's `@Argument` tail — assembled once at handler-construction time. See [Customizing Handlers](#customizing-handlers) for how to contribute your own resolvers.
+RipCurl uses [Methodical](https://github.com/jwcarman/methodical) for reflection-based parameter resolution. Under the hood each handler's invoker is built with a fixed resolver chain — Methodical's `@Argument` resolver → `JsonRpcParamsResolver` → customizer-added resolvers → `Jackson3ParameterResolver` — assembled once at handler-construction time. See [Customizing Handlers](#customizing-handlers) for how to contribute your own resolvers.
 
 ## Jakarta Validation (optional)
 
@@ -238,7 +238,7 @@ If you want constraint validation (`@NotNull`, `@Min`, `@Valid`, etc.) applied t
 <dependency>
     <groupId>com.callibrity.ripcurl</groupId>
     <artifactId>ripcurl-jakarta-validation</artifactId>
-    <version>2.12.0</version>
+    <version>2.13.0</version>
 </dependency>
 ```
 

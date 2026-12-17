@@ -51,8 +51,9 @@ public final class JsonRpcMethodHandlers {
    * against a fresh config so customizers may append resolvers and interceptors scoped to this
    * handler. The final invoker chain is assembled as: {@code JsonRpcParamsResolver} (built-in
    * head), customizer-added resolvers, {@code Jackson3ParameterResolver} (built-in tail), then
-   * customizer-added interceptors in iteration order. Methodical's {@code @Argument} tail resolver
-   * still runs after the Jackson catch-all.
+   * customizer-added interceptors in iteration order. Methodical consults its {@code @Argument}
+   * resolver before any of these, so an {@code @Argument} parameter always receives the raw params
+   * node.
    */
   public static JsonRpcMethodHandler build(
       Object bean,

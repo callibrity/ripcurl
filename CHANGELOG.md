@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.13.0
+
+### Breaking changes
+
+- **Bumped methodical `0.8.0` → `0.14.0` (Specular `0.3.0` → `0.6.0`).** Most handler code is unaffected. Code that uses methodical or Specular types directly (custom `ParameterResolver`s or `MethodInterceptor`s contributed through `JsonRpcMethodHandlerCustomizer`), or handlers with `@Argument` parameters, may need changes:
+  - Specular's `TypeRef.getType()` is now `type()`, and `getRawType()` is replaced by `rawClass()`, which throws for a type with no single erased class.
+  - `ParameterInfo.resolvedType()` never returns `null`; an unresolvable type variable gives its erasure (`<T>` → `Object`).
+  - Methodical consults its `@Argument` resolver before every other resolver, so an `@Argument` parameter always receives the raw params `JsonNode`, and a custom resolver can no longer supply one.
+  - `@Argument` assignability follows javac for type variables nested in type arguments (`<T> void m(@Argument List<T> items)` no longer binds).
+
+  See the methodical [0.9.0–0.14.0 changelog](https://github.com/jwcarman/methodical/blob/main/CHANGELOG.md) for details.
+
+### Fixed
+
+- **`@JsonRpcParams` binds to the parameter's full generic type.** `JsonRpcParamsResolver` deserialized into the erased class, so a `List<Point>` parameter received `LinkedHashMap` elements and a `Box<Point>` record held a map instead of a `Point` (a `ClassCastException` on access). It now reads into the full generic type, including type variables resolved through the handler's class.
+- **RipCurl runs on methodical 0.11 and later.** 2.12.0 called Specular's `TypeRef.getRawType()`, which Specular 0.4.0 removed, so it could not be combined with newer methodical releases.
+
+### Changed
+
+- **No more Commons Lang.** RipCurl's own uses of `commons-lang3` are replaced with JDK equivalents, and methodical 0.14.0 / Specular 0.6.0 no longer depend on it, so `commons-lang3` is gone from RipCurl's dependency tree. Applications that used it without declaring it must now declare it themselves.
+- CI authenticates to SonarQube Cloud with GitHub OIDC instead of a stored token.
+
 ## 2.12.0
 
 ### Added

@@ -29,8 +29,8 @@ import tools.jackson.databind.JsonNode;
  * <p>Customizer-added resolvers are slotted between RipCurl's two built-in resolvers: {@code
  * JsonRpcParamsResolver} (for {@code @JsonRpcParams}-annotated parameters) always runs first, then
  * customizer-added resolvers in the order they were added, then {@code Jackson3ParameterResolver}
- * (name/index binding) as the catch-all. Methodical's {@code @Argument} tail resolver still runs
- * last.
+ * (name/index binding) as the catch-all. Methodical's {@code @Argument} resolver is consulted
+ * before all of them, so an {@code @Argument} parameter always receives the raw params node.
  */
 public interface JsonRpcMethodHandlerConfig {
 
